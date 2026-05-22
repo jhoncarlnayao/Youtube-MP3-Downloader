@@ -2,12 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const ytdlp = require('yt-dlp-exec');
-const { spawn } = require('child_process');
 
 const app = express();
-// const PORT = 3000;
+const PORT = 3000;
 
-const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -99,7 +97,7 @@ app.get('/api/download', (req, res) => {
         output: '-',
         noCheckCertificates: true,
         noWarnings: true,
-        // ffmpegLocation: 'C:\\ffmpeg\\bin\\ffmpeg.exe',
+        ffmpegLocation: 'C:\\ffmpeg\\bin\\ffmpeg.exe',
       });
 
       proc.stdout.pipe(res);
@@ -141,144 +139,6 @@ app.get('/api/download', (req, res) => {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: 'Download failed' });
   }
-});
-
-// ── POST /api/spotify/info  { url } ──────────────────
-// Returns track list metadata before downloading
-app.post('/api/spotify/info', async (req, res) => {
-  const { url } = req.body;
-  if (!url || !url.includes('spotify.com')) {
-    return res.status(400).json({ error: 'Invalid Spotify URL' });
-  }
-
-  try {
-    // spotdl --print-errors --save-file saves a JSON of the playlist metadata
-    // We use --no-download with save to just fetch track info
-    const args = [url, '--save-file', 'spotdl_temp.spotdl', '--log-level', 'ERROR'];
-    const proc = spawn('spotdl', ['save', url, '--save-file', 'spotdl_temp.spotdl', '--log-level', 'ERROR']);
-
-    let stderr = '';
-    proc.stderr.on('data', d => { stderr += d.toString(); });
-
-    proc.on('close', async () => {
-      try {
-        const fs = require('fs');
-        if (!fs.existsSync('spotdl_temp.spotdl')) {
-          return res.status(500).json({ error: 'Could not read Spotify playlist info.' });
-        }
-        const raw = JSON.parse(fs.readFileSync('spotdl_temp.spotdl', 'utf8'));
-        fs.unlinkSync('spotdl_temp.spotdl');
-
-        const tracks = raw.map(t => ({
-          name: t.name,
-          artist: t.artist,
-          album: t.album_name,
-          duration: t.duration,
-          cover: t.cover_url,
-        }));
-
-        res.json({
-          type: url.includes('/playlist/') ? 'playlist'
-              : url.includes('/album/')    ? 'album'
-              : 'track',
-          total: tracks.length,
-          tracks,
-        });
-      } catch (e) {
-        console.error('Parse error:', e);
-        res.status(500).json({ error: 'Failed to parse Spotify info.' });
-      }
-    });
-
-    proc.on('error', () => res.status(500).json({ error: 'spotdl not found. Run: pip install spotdl' }));
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Spotify info fetch failed.' });
-  }
-});
-
-// ── GET /api/spotify/download?url=...&bitrate=192 ────
-// Streams progress via Server-Sent Events, saves files to ./downloads/
-app.get('/api/spotify/download', (req, res) => {
-  const { url, bitrate = '192' } = req.query;
-
-  if (!url || !url.includes('spotify.com')) {
-    return res.status(400).json({ error: 'Invalid Spotify URL' });
-  }
-
-  // SSE headers — client listens for progress events
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders();
-
-  const sendEvent = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`);
-
-  sendEvent({ status: 'start', message: 'Starting Spotify download...' });
-
-  const fs = require('fs');
-  const dlDir = path.join(__dirname, 'downloads');
-  if (!fs.existsSync(dlDir)) fs.mkdirSync(dlDir);
-
-  const proc = spawn('spotdl', [
-    url,
-    '--output',  path.join(dlDir, '{artist} - {title}.{output-ext}'),
-    '--format',  'mp3',
-    '--bitrate', `${bitrate}k`,
-    '--log-level', 'INFO',
-  ]);
-
-  let currentTrack = '';
-  let done = 0;
-  let total = 0;
-
-  proc.stdout.on('data', (chunk) => {
-    const lines = chunk.toString().split('\n').filter(Boolean);
-    lines.forEach(line => {
-      // spotdl INFO lines look like:
-      // Downloaded "Artist - Title"
-      // Downloading  1/12 | Artist - Title
-      const matchTotal  = line.match(/(\d+)\s*\/\s*(\d+)/);
-      const matchDone   = line.match(/Downloaded\s+"?(.+?)"?\s*$/i);
-      const matchStart  = line.match(/Downloading\s+.+?\|\s+(.+)/i);
-
-      if (matchTotal) {
-        done  = parseInt(matchTotal[1]);
-        total = parseInt(matchTotal[2]);
-      }
-      if (matchDone) {
-        currentTrack = matchDone[1].trim();
-        sendEvent({ status: 'track_done', track: currentTrack, done, total });
-      }
-      if (matchStart) {
-        currentTrack = matchStart[1].trim();
-        sendEvent({ status: 'track_start', track: currentTrack, done, total });
-      }
-    });
-  });
-
-  proc.stderr.on('data', (chunk) => {
-    const line = chunk.toString().trim();
-    if (line) sendEvent({ status: 'log', message: line });
-  });
-
-  proc.on('close', (code) => {
-    if (code === 0) {
-      sendEvent({ status: 'complete', message: `All tracks saved to /downloads/` });
-    } else {
-      sendEvent({ status: 'error', message: `spotdl exited with code ${code}` });
-    }
-    res.end();
-  });
-
-  proc.on('error', () => {
-    sendEvent({ status: 'error', message: 'spotdl not found. Run: pip install spotdl' });
-    res.end();
-  });
-
-  // Clean up if client disconnects
-  req.on('close', () => proc.kill());
 });
 
 // ── Helpers ───────────────────────────────────────────
