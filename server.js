@@ -5,8 +5,9 @@ const ytdlp = require('yt-dlp-exec');
 const { spawn } = require('child_process');
 
 const app = express();
-const PORT = 3000;
+// const PORT = 3000;
 
+const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -98,7 +99,7 @@ app.get('/api/download', (req, res) => {
         output: '-',
         noCheckCertificates: true,
         noWarnings: true,
-        ffmpegLocation: 'C:\\ffmpeg\\bin\\ffmpeg.exe',
+        // ffmpegLocation: 'C:\\ffmpeg\\bin\\ffmpeg.exe',
       });
 
       proc.stdout.pipe(res);
