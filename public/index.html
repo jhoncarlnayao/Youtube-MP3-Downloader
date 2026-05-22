@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YTSave – Download YouTube Videos Free</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0eeeb;
+      --surface: #ffffff;
+      --surface-muted: #e8e6e2;
+      --surface-dark: #111111;
+      --border: #eae8e4;
+      --border-strong: #d4d1cc;
+      --text-primary: #111111;
+      --text-secondary: #555555;
+      --text-muted: #888888;
+      --text-faint: #bbbbbb;
+      --input-bg: #f7f6f3;
+      --tag-bg: #f0eeeb;
+      --nav-link: #666666;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e0e0e;
+      --surface: #1a1a1a;
+      --surface-muted: #222222;
+      --surface-dark: #f0eeeb;
+      --border: #2a2a2a;
+      --border-strong: #333333;
+      --text-primary: #f0eeeb;
+      --text-secondary: #aaaaaa;
+      --text-muted: #666666;
+      --text-faint: #444444;
+      --input-bg: #222222;
+      --tag-bg: #222222;
+      --nav-link: #888888;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      transition: background .25s, color .25s;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* NAV */
+    nav {
+      padding: 18px 32px;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+
+    .logo-icon {
+      width: 30px; height: 30px;
+      background: #e63b3b;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { font-size: 13px; color: var(--nav-link); transition: color .15s; }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+
+    .theme-toggle {
+      width: 34px; height: 34px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 15px;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .theme-toggle:hover { background: var(--surface-muted); color: var(--text-primary); }
+
+    /* EYEBROW */
+    .eyebrow {
+      display: inline-flex; align-items: center;
+      background: var(--surface-muted);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 40px 24px 16px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin: 16px 0 14px;
+    }
+
+    .hero p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      max-width: 400px;
+      margin: 0 auto 28px;
+    }
+
+    /* INPUT */
+    .url-wrap {
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 5px 5px 18px;
+      max-width: 560px;
+      margin: 0 auto;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .url-wrap:focus-within {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+    [data-theme="dark"] .url-wrap:focus-within {
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.06);
+    }
+    .url-wrap input {
+      flex: 1; border: none; outline: none;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+    }
+    .url-wrap input::placeholder { color: var(--text-faint); }
+
+    .fetch-btn {
+      background: var(--text-primary);
+      color: var(--bg);
+      border: none;
+      border-radius: 50px;
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: opacity .15s, transform .1s;
+      white-space: nowrap;
+      font-family: 'Inter', sans-serif;
+    }
+    .fetch-btn:hover { opacity: 0.82; }
+    .fetch-btn:active { transform: scale(0.97); }
+
+    /* STATES */
+    .state-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-top: 14px;
+    }
+    .state-row.visible { display: flex; }
+    .state-loading { color: var(--text-muted); }
+    .state-error { color: #e63b3b; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin .8s linear infinite; display: inline-block; }
+
+    /* RESULT CARD */
+    .result-card {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      max-width: 560px;
+      margin: 20px auto 0;
+      text-align: left;
+    }
+
+    .result-card.visible { display: block; }
+
+    .result-thumb-wrap { position: relative; }
+    .result-thumb-wrap img { width: 100%; object-fit: cover; max-height: 220px; display: block; }
+    .result-dur {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(0,0,0,.7); color: #fff;
+      font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: 6px;
+    }
+
+    .result-body { padding: 20px; }
+    .result-title { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.4; margin-bottom: 4px; }
+    .result-channel { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+
+    .quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .quality-label {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      color: var(--text-muted); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .quality-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .q-btn {
+      background: var(--text-primary);
+      color: var(--bg);
+      border: none; border-radius: 8px;
+      padding: 7px 13px; font-size: 12px; font-weight: 500;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      display: flex; align-items: center; gap: 5px;
+      transition: opacity .15s;
+    }
+    .q-btn:hover { opacity: 0.78; }
+    .q-btn.audio {
+      background: var(--surface-muted);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+    }
+
+    /* PROGRESS */
+    .progress-area { display: none; margin-top: 16px; }
+    .progress-area.visible { display: block; }
+    .progress-track { background: var(--surface-muted); border-radius: 99px; height: 5px; overflow: hidden; }
+    .progress-fill { background: var(--text-primary); height: 100%; border-radius: 99px; transition: width .3s; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+    /* SECTION */
+    section { padding: 48px 24px; max-width: 1040px; margin: 0 auto; }
+    section .section-head { text-align: center; margin-bottom: 36px; }
+    section .section-head h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -1px; margin: 14px 0 10px; }
+    section .section-head p { font-size: 14px; color: var(--text-secondary); max-width: 380px; margin: 0 auto; line-height: 1.65; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .card-dark {
+      background: #111111 !important;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    /* BENTO */
+    .bento {
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .bento { grid-template-columns: 1fr; }
+      .bento > :first-child { grid-row: auto; }
+    }
+
+    .stat-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--tag-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 5px 12px; font-size: 12px; color: var(--text-secondary);
+    }
+    .stat-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+
+    .fmt-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--tag-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; color: var(--text-secondary);
+    }
+
+    .icon-box {
+      width: 40px; height: 40px;
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    /* STEPS */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+
+    .step-num {
+      width: 36px; height: 36px;
+      background: var(--text-primary);
+      color: var(--bg);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      flex-shrink: 0;
+      margin-bottom: 16px;
+    }
+
+    /* CHECK LIST */
+    .check-item { display: flex; align-items: flex-start; gap: 12px; }
+    .check-item + .check-item { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .check-circle {
+      width: 22px; height: 22px;
+      background: var(--text-primary);
+      color: var(--bg);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* TESTIMONIALS */
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .testimonial-grid { grid-template-columns: 1fr; } }
+
+    .testimonial-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 190px;
+    }
+
+    .quote-mark {
+      font-size: 48px;
+      line-height: 1;
+      color: var(--border-strong);
+      font-family: Georgia, serif;
+      margin-bottom: 4px;
+    }
+
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: none;
+      padding: 16px 0; font-size: 14px; font-weight: 500;
+      color: var(--text-primary); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Inter', sans-serif;
+      transition: color .15s;
+    }
+    .faq-a {
+      display: none; padding-bottom: 14px;
+      font-size: 13px; color: var(--text-secondary); line-height: 1.65;
+    }
+    .faq-a.open { display: block; }
+
+    /* DARK CARD helpers */
+    .dark-text-primary { color: #f0eeeb !important; }
+    .dark-text-muted { color: #888888 !important; }
+    .dark-text-secondary { color: #aaaaaa !important; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 24px;
+    }
+    .footer-inner {
+      max-width: 1040px; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="logo-icon"><i class="ti ti-brand-youtube"></i></div>
+    <span style="font-weight:600;font-size:14px;letter-spacing:-.3px">YTSave</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <div class="nav-right">
+    <button class="theme-toggle" id="theme-btn" aria-label="Toggle dark mode">
+      <i class="ti ti-moon" id="theme-icon"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">YouTube Downloader</div>
+  <h1>Download videos<br>in seconds</h1>
+  <p>Paste any YouTube link to download video or audio in your preferred quality — no sign-up needed.</p>
+
+  <div class="url-wrap">
+    <i class="ti ti-link" style="font-size:15px;color:var(--text-faint);flex-shrink:0" aria-hidden="true"></i>
+    <input type="text" id="url-input" placeholder="Paste YouTube URL… e.g. https://youtube.com/watch?v=…">
+    <button class="fetch-btn" id="fetch-btn">
+      <i class="ti ti-arrow-right" style="font-size:14px" aria-hidden="true"></i> Fetch video
+    </button>
+  </div>
+
+  <div class="state-row state-loading" id="fetch-loading">
+    <i class="ti ti-loader-2 spin" style="font-size:16px" aria-hidden="true"></i>
+    <span>Fetching video info…</span>
+  </div>
+  <div class="state-row state-error" id="fetch-error">
+    <i class="ti ti-alert-circle" style="font-size:15px" aria-hidden="true"></i>
+    <span id="error-msg">Could not fetch video. Check the URL and try again.</span>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-card" id="result-card">
+    <div class="result-thumb-wrap">
+      <img src="" alt="Video thumbnail" id="r-thumb">
+      <span class="result-dur" id="r-dur"></span>
+    </div>
+    <div class="result-body">
+      <div class="result-title" id="r-title"></div>
+      <div class="result-channel" id="r-channel"></div>
+      <div class="quality-grid">
+        <div>
+          <div class="quality-label"><i class="ti ti-video" style="font-size:13px" aria-hidden="true"></i> MP4</div>
+          <div class="quality-btns" id="video-qualities"></div>
+        </div>
+        <div>
+          <div class="quality-label"><i class="ti ti-music" style="font-size:13px" aria-hidden="true"></i> MP3</div>
+          <div class="quality-btns" id="audio-qualities"></div>
+        </div>
+      </div>
+      <div class="progress-area" id="progress-area">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-label">Preparing…</span>
+          <span id="progress-pct">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES BENTO -->
+<section>
+  <div class="section-head">
+    <div class="eyebrow">Why choose YTSave</div>
+    <h2>Everything you need,<br>nothing you don't</h2>
+    <p>Exceptional speed and uncompromising quality, with zero friction from start to finish.</p>
+  </div>
+
+  <div class="bento">
+
+    <!-- Tall quality card -->
+    <div class="card" style="grid-row:span 2;padding:28px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <div class="icon-box" style="margin-bottom:20px"><i class="ti ti-video" aria-hidden="true"></i></div>
+        <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:8px">Quality</p>
+        <h3 style="font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.25;color:var(--text-primary)">Up to 4K<br>resolution</h3>
+      </div>
+      <div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;margin-bottom:16px">From 360p up to crystal-clear 4K Ultra HD — download at whatever quality you need.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="stat-tag"><span class="stat-dot"></span>360p</span>
+          <span class="stat-tag"><span class="stat-dot"></span>720p</span>
+          <span class="stat-tag"><span class="stat-dot"></span>1080p</span>
+          <span class="stat-tag"><span class="stat-dot"></span>4K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark stat -->
+    <div class="card-dark" style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px">
+      <div class="dark-text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em">Downloads completed</div>
+      <div>
+        <div class="dark-text-primary" style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1">50M+</div>
+        <div class="dark-text-secondary" style="font-size:13px;margin-top:4px">Videos downloaded worldwide</div>
+      </div>
+    </div>
+
+    <!-- Fast card -->
+    <div class="card" style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px">
+      <div class="icon-box"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+      <div>
+        <h3 style="font-size:18px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px">Blazing fast</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:5px;line-height:1.6">Maximum speed, no throttling or wait queues.</p>
+      </div>
+    </div>
+
+    <!-- MP3 card -->
+    <div class="card" style="padding:28px;display:flex;align-items:flex-start;gap:16px">
+      <div class="icon-box"><i class="ti ti-music" aria-hidden="true"></i></div>
+      <div>
+        <h3 style="font-size:17px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px;margin-bottom:6px">MP3 extraction</h3>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">Extract high-quality audio-only tracks from any video.</p>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <span class="stat-tag">128 kbps</span>
+          <span class="stat-tag">192 kbps</span>
+          <span class="stat-tag">320 kbps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privacy card -->
+    <div class="card" style="padding:28px;display:flex;align-items:flex-start;gap:16px">
+      <div class="icon-box"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+      <div>
+        <h3 style="font-size:17px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px;margin-bottom:6px">Safe &amp; private</h3>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6">No account required, no data stored. Your activity is entirely your own.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SPECS + DIFFERENTIATORS + TESTIMONIALS -->
+<section>
+  <div class="section-head">
+    <div class="eyebrow">Built different</div>
+    <h2>Built for speed.<br>Designed for everyone.</h2>
+    <p>No sign-up, no limits, no nonsense — just your video, ready to go.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+
+    <!-- Free stat -->
+    <div class="card-dark" style="padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:150px">
+      <div class="dark-text-muted" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em">Pricing</div>
+      <div>
+        <div class="dark-text-primary" style="font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1">$0</div>
+        <div class="dark-text-secondary" style="font-size:13px;margin-top:4px">Always free — no paywall, no trial.</div>
+      </div>
+    </div>
+
+    <!-- Supported formats -->
+    <div class="card" style="padding:28px">
+      <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:16px">Supported formats &amp; quality</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span class="fmt-tag"><i class="ti ti-video" style="font-size:13px" aria-hidden="true"></i> 360p</span>
+        <span class="fmt-tag"><i class="ti ti-video" style="font-size:13px" aria-hidden="true"></i> 720p</span>
+        <span class="fmt-tag"><i class="ti ti-video" style="font-size:13px" aria-hidden="true"></i> 1080p</span>
+        <span class="fmt-tag"><i class="ti ti-video" style="font-size:13px" aria-hidden="true"></i> 4K UHD</span>
+        <span class="fmt-tag"><i class="ti ti-music" style="font-size:13px" aria-hidden="true"></i> 128 kbps</span>
+        <span class="fmt-tag"><i class="ti ti-music" style="font-size:13px" aria-hidden="true"></i> 192 kbps</span>
+        <span class="fmt-tag"><i class="ti ti-music" style="font-size:13px" aria-hidden="true"></i> 320 kbps</span>
+      </div>
+    </div>
+
+    <!-- What makes us different — spans both columns -->
+    <div class="card" style="padding:28px;grid-column:span 2">
+      <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:18px">What makes us different</p>
+      <div>
+        <div class="check-item">
+          <div class="check-circle"><i class="ti ti-check" aria-hidden="true"></i></div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:var(--text-primary)">No account required</p>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px">Start downloading immediately — no sign-up, ever.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-circle"><i class="ti ti-check" aria-hidden="true"></i></div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:var(--text-primary)">Zero data stored</p>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px">Your URLs and activity are never logged or tracked.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="check-circle"><i class="ti ti-check" aria-hidden="true"></i></div>
+          <div>
+            <p style="font-size:14px;font-weight:600;color:var(--text-primary)">No throttling or queue</p>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px">Full-speed downloads every time — no waiting.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonial 1 -->
+    <div class="testimonial-card">
+      <div>
+        <div class="quote-mark">"</div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">Fastest downloader I've used. Paste the link, pick 4K, done. No ads, no captchas, no nonsense.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:20px">
+        <div class="avatar" style="background:#fde68a;color:#92400e">ER</div>
+        <div>
+          <p style="font-size:13px;font-weight:600;color:var(--text-primary)">Emma R.</p>
+          <p style="font-size:12px;color:var(--text-muted)">Content Creator</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonial 2 -->
+    <div class="testimonial-card">
+      <div>
+        <div class="quote-mark">"</div>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">I use YTSave daily for MP3 extraction. The 320 kbps output is crystal clear — way better than any other tool I've tried.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:20px">
+        <div class="avatar" style="background:#ddd6fe;color:#4c1d95">MS</div>
+        <div>
+          <p style="font-size:13px;font-weight:600;color:var(--text-primary)">Marco S.</p>
+          <p style="font-size:12px;color:var(--text-muted)">Music Producer</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-head">
+    <div class="eyebrow">Simple process</div>
+    <h2>How it works</h2>
+    <p>Three steps is all it takes to go from link to downloaded file.</p>
+  </div>
+  <div class="steps">
+    <div class="card" style="padding:24px">
+      <div class="step-num">1</div>
+      <h4 style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px">Paste the URL</h4>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">Copy any YouTube video link and paste it into the input above.</p>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="step-num">2</div>
+      <h4 style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px">Choose quality</h4>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">Select your preferred video resolution or audio bitrate.</p>
+    </div>
+    <div class="card" style="padding:24px">
+      <div class="step-num">3</div>
+      <h4 style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px">Download instantly</h4>
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.65">Click the quality button and your file starts downloading right away.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="max-width:720px">
+  <div class="section-head">
+    <div class="eyebrow">FAQ</div>
+    <h2>Common questions</h2>
+  </div>
+  <div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Is YTSave completely free?
+        <i class="ti ti-chevron-down" style="font-size:16px;transition:transform .2s" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a">Yes — YTSave is 100% free with no hidden costs, premium tiers, or paywalls. It will stay free.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Do I need to create an account?
+        <i class="ti ti-chevron-down" style="font-size:16px;transition:transform .2s" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a">No account needed. Paste your URL and start downloading immediately — no email, no password, no sign-up of any kind.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        What formats and qualities are supported?
+        <i class="ti ti-chevron-down" style="font-size:16px;transition:transform .2s" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a">We support MP4 video at 360p, 720p, 1080p, and 4K, as well as MP3 audio at 128, 192, and 320 kbps.</div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Is my data private?
+        <i class="ti ti-chevron-down" style="font-size:16px;transition:transform .2s" aria-hidden="true"></i>
+      </button>
+      <div class="faq-a">Completely. We don't store URLs, log activity, or track users. Once your download is done, nothing is retained on our servers.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="logo-icon" style="width:26px;height:26px;border-radius:7px;font-size:12px"><i class="ti ti-brand-youtube"></i></div>
+      <span style="font-weight:600;font-size:13px;color:var(--text-primary)">YTSave</span>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted)">Free YouTube video and audio downloader. For personal use only.</p>
+    <p style="font-size:12px;color:var(--text-faint)">© 2026 YTSave · v1.0.0</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const html = document.documentElement;
+  const btn = document.getElementById('theme-btn');
+  const icon = document.getElementById('theme-icon');
+
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    icon.className = t === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+    localStorage.setItem('ytsave-theme', t);
+  }
+
+  btn.addEventListener('click', () => {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  const saved = localStorage.getItem('ytsave-theme');
+  if (saved) applyTheme(saved);
+
+  function toggleFaq(el) {
+    const answer = el.nextElementSibling;
+    const chevron = el.querySelector('i');
+    const isOpen = answer.classList.contains('open');
+    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-q i').forEach(i => i.style.transform = '');
+    if (!isOpen) {
+      answer.classList.add('open');
+      chevron.style.transform = 'rotate(180deg)';
+    }
+  }
+</script>
+</body>
+</html>
